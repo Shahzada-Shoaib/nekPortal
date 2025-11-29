@@ -1,0 +1,825 @@
+--
+-- PostgreSQL database dump
+--
+
+\restrict GeyVUNIyPhs5Y275527lTHhHIdcHr1UWqf2HxoDUv4fN8L5G6KIB5WyLeN0Qz8U
+
+-- Dumped from database version 17.6
+-- Dumped by pg_dump version 17.6
+
+-- Started on 2025-11-29 23:26:19 PKT
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- TOC entry 218 (class 1259 OID 16406)
+-- Name: admins; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.admins (
+    id integer NOT NULL,
+    username character varying(50) NOT NULL,
+    password character varying(255) NOT NULL,
+    email character varying(100) NOT NULL,
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP
+);
+
+
+ALTER TABLE public.admins OWNER TO postgres;
+
+--
+-- TOC entry 217 (class 1259 OID 16405)
+-- Name: admins_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.admins_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.admins_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 3710 (class 0 OID 0)
+-- Dependencies: 217
+-- Name: admins_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.admins_id_seq OWNED BY public.admins.id;
+
+
+--
+-- TOC entry 226 (class 1259 OID 16473)
+-- Name: clients; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.clients (
+    id integer NOT NULL,
+    partner_firm_id integer,
+    name character varying(255) NOT NULL,
+    email character varying(255),
+    phone character varying(50),
+    client_type character varying(50),
+    status character varying(50) DEFAULT 'active'::character varying,
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP
+);
+
+
+ALTER TABLE public.clients OWNER TO postgres;
+
+--
+-- TOC entry 225 (class 1259 OID 16472)
+-- Name: clients_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.clients_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.clients_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 3711 (class 0 OID 0)
+-- Dependencies: 225
+-- Name: clients_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.clients_id_seq OWNED BY public.clients.id;
+
+
+--
+-- TOC entry 224 (class 1259 OID 16463)
+-- Name: partner_firms; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.partner_firms (
+    id integer NOT NULL,
+    name character varying(255) NOT NULL,
+    type character varying(100),
+    contact_info text,
+    address text,
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP
+);
+
+
+ALTER TABLE public.partner_firms OWNER TO postgres;
+
+--
+-- TOC entry 223 (class 1259 OID 16462)
+-- Name: partner_firms_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.partner_firms_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.partner_firms_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 3712 (class 0 OID 0)
+-- Dependencies: 223
+-- Name: partner_firms_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.partner_firms_id_seq OWNED BY public.partner_firms.id;
+
+
+--
+-- TOC entry 230 (class 1259 OID 16512)
+-- Name: user_client_permissions; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.user_client_permissions (
+    id integer NOT NULL,
+    user_id integer,
+    client_id integer,
+    can_view boolean DEFAULT true,
+    can_edit boolean DEFAULT false,
+    can_delete boolean DEFAULT false,
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP
+);
+
+
+ALTER TABLE public.user_client_permissions OWNER TO postgres;
+
+--
+-- TOC entry 229 (class 1259 OID 16511)
+-- Name: user_client_permissions_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.user_client_permissions_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.user_client_permissions_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 3713 (class 0 OID 0)
+-- Dependencies: 229
+-- Name: user_client_permissions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.user_client_permissions_id_seq OWNED BY public.user_client_permissions.id;
+
+
+--
+-- TOC entry 232 (class 1259 OID 16535)
+-- Name: user_field_permissions; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.user_field_permissions (
+    id integer NOT NULL,
+    user_id integer,
+    field_name character varying(100) NOT NULL,
+    permission_level character varying(20) NOT NULL,
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT user_field_permissions_permission_level_check CHECK (((permission_level)::text = ANY ((ARRAY['none'::character varying, 'read'::character varying, 'write'::character varying, 'full'::character varying])::text[])))
+);
+
+
+ALTER TABLE public.user_field_permissions OWNER TO postgres;
+
+--
+-- TOC entry 231 (class 1259 OID 16534)
+-- Name: user_field_permissions_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.user_field_permissions_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.user_field_permissions_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 3714 (class 0 OID 0)
+-- Dependencies: 231
+-- Name: user_field_permissions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.user_field_permissions_id_seq OWNED BY public.user_field_permissions.id;
+
+
+--
+-- TOC entry 228 (class 1259 OID 16489)
+-- Name: user_firm_permissions; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.user_firm_permissions (
+    id integer NOT NULL,
+    user_id integer,
+    partner_firm_id integer,
+    can_view boolean DEFAULT true,
+    can_edit boolean DEFAULT false,
+    can_delete boolean DEFAULT false,
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP
+);
+
+
+ALTER TABLE public.user_firm_permissions OWNER TO postgres;
+
+--
+-- TOC entry 227 (class 1259 OID 16488)
+-- Name: user_firm_permissions_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.user_firm_permissions_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.user_firm_permissions_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 3715 (class 0 OID 0)
+-- Dependencies: 227
+-- Name: user_firm_permissions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.user_firm_permissions_id_seq OWNED BY public.user_firm_permissions.id;
+
+
+--
+-- TOC entry 222 (class 1259 OID 16451)
+-- Name: users; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.users (
+    id integer NOT NULL,
+    name character varying(100) NOT NULL,
+    email character varying(100) NOT NULL,
+    password character varying(255) NOT NULL,
+    role character varying(50) DEFAULT 'user'::character varying
+);
+
+
+ALTER TABLE public.users OWNER TO postgres;
+
+--
+-- TOC entry 221 (class 1259 OID 16450)
+-- Name: users_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.users_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.users_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 3716 (class 0 OID 0)
+-- Dependencies: 221
+-- Name: users_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.users_id_seq OWNED BY public.users.id;
+
+
+--
+-- TOC entry 220 (class 1259 OID 16440)
+-- Name: work_reports; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.work_reports (
+    id integer NOT NULL,
+    partner_firm character varying(255) NOT NULL,
+    client_name character varying(255) NOT NULL,
+    type character varying(100),
+    bank_accounts text,
+    query_sheet text,
+    reports text,
+    query_sheet_link text,
+    hours character varying(50),
+    email_format character varying(50),
+    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    updated_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP
+);
+
+
+ALTER TABLE public.work_reports OWNER TO postgres;
+
+--
+-- TOC entry 219 (class 1259 OID 16439)
+-- Name: work_reports_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.work_reports_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.work_reports_id_seq OWNER TO postgres;
+
+--
+-- TOC entry 3717 (class 0 OID 0)
+-- Dependencies: 219
+-- Name: work_reports_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.work_reports_id_seq OWNED BY public.work_reports.id;
+
+
+--
+-- TOC entry 3485 (class 2604 OID 16409)
+-- Name: admins id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.admins ALTER COLUMN id SET DEFAULT nextval('public.admins_id_seq'::regclass);
+
+
+--
+-- TOC entry 3494 (class 2604 OID 16476)
+-- Name: clients id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.clients ALTER COLUMN id SET DEFAULT nextval('public.clients_id_seq'::regclass);
+
+
+--
+-- TOC entry 3492 (class 2604 OID 16466)
+-- Name: partner_firms id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.partner_firms ALTER COLUMN id SET DEFAULT nextval('public.partner_firms_id_seq'::regclass);
+
+
+--
+-- TOC entry 3502 (class 2604 OID 16515)
+-- Name: user_client_permissions id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.user_client_permissions ALTER COLUMN id SET DEFAULT nextval('public.user_client_permissions_id_seq'::regclass);
+
+
+--
+-- TOC entry 3507 (class 2604 OID 16538)
+-- Name: user_field_permissions id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.user_field_permissions ALTER COLUMN id SET DEFAULT nextval('public.user_field_permissions_id_seq'::regclass);
+
+
+--
+-- TOC entry 3497 (class 2604 OID 16492)
+-- Name: user_firm_permissions id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.user_firm_permissions ALTER COLUMN id SET DEFAULT nextval('public.user_firm_permissions_id_seq'::regclass);
+
+
+--
+-- TOC entry 3490 (class 2604 OID 16454)
+-- Name: users id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users ALTER COLUMN id SET DEFAULT nextval('public.users_id_seq'::regclass);
+
+
+--
+-- TOC entry 3487 (class 2604 OID 16443)
+-- Name: work_reports id; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.work_reports ALTER COLUMN id SET DEFAULT nextval('public.work_reports_id_seq'::regclass);
+
+
+--
+-- TOC entry 3690 (class 0 OID 16406)
+-- Dependencies: 218
+-- Data for Name: admins; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.admins (id, username, password, email, created_at) FROM stdin;
+1	admin	admin12345	admin@admin.com	2025-08-17 23:59:34.875771
+\.
+
+
+--
+-- TOC entry 3698 (class 0 OID 16473)
+-- Dependencies: 226
+-- Data for Name: clients; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.clients (id, partner_firm_id, name, email, phone, client_type, status, created_at) FROM stdin;
+256	124	sxss	sxs@gmail.com	xsxs	individual	active	2025-09-08 02:55:10.820208
+257	132	jklj	test@test.com	nkjk	individual	active	2025-09-08 02:57:35.754139
+236	120	Client A	clienta@financialservicesplus.com	+92-300-1111001	Corporate	active	2025-09-08 01:42:44.684389
+237	120	Client B	clientb@financialservicesplus.com	+92-300-1111002	Individual	active	2025-09-08 01:42:44.684389
+242	123	Client G	clientg@maximumtax.com	+92-302-4444001	Individual	active	2025-09-08 01:42:44.684389
+244	124	Client I	clienti@mabrytax.com	+92-345-5555001	Corporate	active	2025-09-08 01:42:44.684389
+245	124	Client J	clientj@mabrytax.com	+92-345-5555002	Individual	active	2025-09-08 01:42:44.684389
+246	125	Client K	clientk@arringtonsolutions.com	+92-300-6666001	Startup	active	2025-09-08 01:42:44.684389
+247	125	Client L	clientl@arringtonsolutions.com	+92-300-6666002	Corporate	active	2025-09-08 01:42:44.684389
+248	126	Client M	clientm@royalfinancial.com	+92-321-7777001	Corporate	active	2025-09-08 01:42:44.684389
+249	126	Client N	clientn@royalfinancial.com	+92-321-7777002	Individual	active	2025-09-08 01:42:44.684389
+250	127	Client O	cliento@premierbusiness.com	+92-333-8888001	Freelancer	active	2025-09-08 01:42:44.684389
+251	127	Client P	clientp@premierbusiness.com	+92-333-8888002	Corporate	active	2025-09-08 01:42:44.684389
+252	128	client 1 of new firm	sahgds@asgdjs.com	sadhs2e3	individual	active	2025-09-08 01:50:53.998369
+253	126	sds	dsds@gmail.com	sds	individual	active	2025-09-08 01:51:20.781296
+255	120	sd	shoaib@gmail.com	sadhs2e3	individual	active	2025-09-08 02:11:42.222839
+\.
+
+
+--
+-- TOC entry 3696 (class 0 OID 16463)
+-- Dependencies: 224
+-- Data for Name: partner_firms; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.partner_firms (id, name, type, contact_info, address, created_at) FROM stdin;
+120	Financial Services Plus	Financial	contact@financialservicesplus.com, +92-300-1111111	Karachi	2025-09-08 01:42:44.680231
+123	Maximum Tax	Tax Advisory	contact@maximumtax.com, +92-302-4444444	Lahore	2025-09-08 01:42:44.680231
+124	Mabry Tax	Tax Services	info@mabrytax.com, +92-345-5555555	Karachi	2025-09-08 01:42:44.680231
+125	Arrington Solutions	Business Solutions	team@arringtonsolutions.com, +92-300-6666666	Islamabad	2025-09-08 01:42:44.680231
+126	Royal Financial Solutions	Financial	contact@royalfinancial.com, +92-321-7777777	Karachi	2025-09-08 01:42:44.680231
+127	Premier Business Solutions	Business Services	hello@premierbusiness.com, +92-333-8888888	Lahore	2025-09-08 01:42:44.680231
+128	new firm	shdjhsk	shdhks	sjhkdshk	2025-09-08 01:49:54.651095
+129	weew	ewedd	dsdsd	dsdsdds	2025-09-08 02:51:09.131932
+130	bkb	hkh	hk	hhk	2025-09-08 02:56:15.769323
+131	00000000	jkj	kjk	jkj	2025-09-08 02:56:52.381158
+132	0000	jkj	jk	kj	2025-09-08 02:57:17.796726
+\.
+
+
+--
+-- TOC entry 3702 (class 0 OID 16512)
+-- Dependencies: 230
+-- Data for Name: user_client_permissions; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.user_client_permissions (id, user_id, client_id, can_view, can_edit, can_delete, created_at) FROM stdin;
+\.
+
+
+--
+-- TOC entry 3704 (class 0 OID 16535)
+-- Dependencies: 232
+-- Data for Name: user_field_permissions; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.user_field_permissions (id, user_id, field_name, permission_level, created_at) FROM stdin;
+\.
+
+
+--
+-- TOC entry 3700 (class 0 OID 16489)
+-- Dependencies: 228
+-- Data for Name: user_firm_permissions; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.user_firm_permissions (id, user_id, partner_firm_id, can_view, can_edit, can_delete, created_at) FROM stdin;
+\.
+
+
+--
+-- TOC entry 3694 (class 0 OID 16451)
+-- Dependencies: 222
+-- Data for Name: users; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.users (id, name, email, password, role) FROM stdin;
+1	test user	admin@admin.com	admin123	superadmin
+6	ayyan bhatti	ayyan@gmail.com	ayyan123	admin
+\.
+
+
+--
+-- TOC entry 3692 (class 0 OID 16440)
+-- Dependencies: 220
+-- Data for Name: work_reports; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.work_reports (id, partner_firm, client_name, type, bank_accounts, query_sheet, reports, query_sheet_link, hours, email_format, created_at, updated_at) FROM stdin;
+1	ABC Partners	John Doe	Monthly	3	Yes	Completed	http://example.com/sheet	12	HTML	2025-08-24 07:46:14.206008	2025-08-24 07:46:14.206008
+2	aaaa	asbkb2	Monthly	3	Yes	Completed	http://example.com/sheet	12	HTML	2025-08-24 07:49:54.937105	2025-08-24 07:49:54.937105
+3	aa	aa	Corporate	Meezan	Pending	Monthly	https://chatgpt.com/c/68aa656c-6e64-8320-a4b3-4d9148b7c650	223	asa	2025-08-24 07:55:14.279061	2025-08-24 07:55:14.279061
+4	{"firm":"ERJ Services ","client":"Client C"}	112	Corporate	Meezan	Pending	Monthly	https://chatgpt.com/c/68aa656c-6e64-8320-a4b3-4d9148b7c650	2	asa	2025-08-24 08:05:38.716494	2025-08-24 08:05:38.716494
+5	Financial Services Plus	Client A	Corporate	HBL	Pending	Monthly	https://chatgpt.com/c/68aa656c-6e64-8320-a4b3-4d9148b7c650	3	asa	2025-08-24 08:16:05.10582	2025-08-24 08:16:05.10582
+6	Score Factor	Client F	Corporate	HBL	Pending	Quarterly	https://chatgpt.com/c/68aa656c-6e64-8320-a4b3-4d9148b7c650	4	333	2025-08-24 08:19:26.848648	2025-08-24 08:19:26.848648
+7	Mabry Tax	Client J	Freelancer	JazzCash	Pending	Quarterly	https://chatgpt.com/c/68aa656c-6e64-8320-a4b3-4d9148b7c650	777	ghhg	2025-08-24 08:22:16.553637	2025-08-24 08:22:16.553637
+8	Premier Business Solutions	Client P	Individual	\N	\N	\N	\N	\N	\N	2025-08-24 23:51:26.171501	2025-08-24 23:51:26.171501
+9	Premier Business Solutions	Client P	Corporate	Meezan	Pending	Quarterly	https://chatgpt.com/c/68aa656c-6e64-8320-a4b3-4d9148b7c650	23	saaa	2025-08-24 23:52:04.800022	2025-08-24 23:52:04.800022
+10	Financial Services Plus	Client A	Individual	UBL	Pending	\N	https://chatgpt.com/c/68aa656c-6e64-8320-a4b3-4d9148b7c650	76	jgj	2025-08-25 18:32:07.939313	2025-08-25 18:32:07.939313
+11	Arrington Solutions	Client K	Corporate	UBL	Pending	Quarterly	https://chatgpt.com/c/68aa656c-6e64-8320-a4b3-4d9148b7c650	56	\N	2025-09-01 05:10:35.763115	2025-09-01 05:10:35.763115
+12	Financial Services Plus	Client A	Individual	HBL	Pending	Quarterly	https://chatgpt.com/c/68aa656c-6e64-8320-a4b3-4d9148b7c650	23	dsdsd	2025-09-01 20:22:45.647933	2025-09-01 20:22:45.647933
+13	Financial Services Plus	Client B	Corporate	Meezan	Pending	Monthly	https://chatgpt.com/c/68aa656c-6e64-8320-a4b3-4d9148b7c650	56	asa	2025-09-28 22:07:44.10305	2025-09-28 22:07:44.10305
+14	Financial Services Plus	Client B	Corporate	Meezan	Pending	Quarterly	https://chatgpt.com/c/68aa656c-6e64-8320-a4b3-4d9148b7c650	8	asa	2025-10-05 02:24:22.998825	2025-10-05 02:24:22.998825
+15	Financial Services Plus	Client B	Corporate	Meezan	Pending	Quarterly	https://chatgpt.com/c/68aa656c-6e64-8320-a4b3-4d9148b7c650	2	asa	2025-10-05 02:30:44.599241	2025-10-05 02:30:44.599241
+16	Financial Services Plus	Client B	Corporate	HBL	Pending	Monthly	https://chatgpt.com/c/68aa656c-6e64-8320-a4b3-4d9148b7c650	11	asa	2025-10-05 02:45:42.635925	2025-10-05 02:45:42.635925
+17	Financial Services Plus	Client B	Corporate	HBL	Pending	Monthly	https://chatgpt.com/c/68aa656c-6e64-8320-a4b3-4d9148b7c650	12	asa	2025-10-05 02:47:38.08991	2025-10-05 02:47:38.08991
+18	Financial Services Plus	Client B	Corporate	Meezan	Completed	Monthly	https://chatgpt.com/c/68aa656c-6e64-8320-a4b3-4d9148b7c650	25	asa	2025-10-05 03:18:26.747511	2025-10-05 03:18:26.747511
+19	Financial Services Plus	Client B	Individual	Meezan	Pending	Monthly	https://chatgpt.com/c/68aa656c-6e64-8320-a4b3-4d9148b7c650	\N	\N	2025-10-05 03:44:08.619601	2025-10-05 03:44:08.619601
+20	Financial Services Plus	Client B	Individual	HBL	Pending	Monthly	https://chatgpt.com/c/68aa656c-6e64-8320-a4b3-4d9148b7c650	12	aaaaaa	2025-10-05 04:17:20.012282	2025-10-05 04:17:20.012282
+\.
+
+
+--
+-- TOC entry 3718 (class 0 OID 0)
+-- Dependencies: 217
+-- Name: admins_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.admins_id_seq', 1, true);
+
+
+--
+-- TOC entry 3719 (class 0 OID 0)
+-- Dependencies: 225
+-- Name: clients_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.clients_id_seq', 257, true);
+
+
+--
+-- TOC entry 3720 (class 0 OID 0)
+-- Dependencies: 223
+-- Name: partner_firms_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.partner_firms_id_seq', 132, true);
+
+
+--
+-- TOC entry 3721 (class 0 OID 0)
+-- Dependencies: 229
+-- Name: user_client_permissions_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.user_client_permissions_id_seq', 31, true);
+
+
+--
+-- TOC entry 3722 (class 0 OID 0)
+-- Dependencies: 231
+-- Name: user_field_permissions_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.user_field_permissions_id_seq', 55, true);
+
+
+--
+-- TOC entry 3723 (class 0 OID 0)
+-- Dependencies: 227
+-- Name: user_firm_permissions_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.user_firm_permissions_id_seq', 29, true);
+
+
+--
+-- TOC entry 3724 (class 0 OID 0)
+-- Dependencies: 221
+-- Name: users_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.users_id_seq', 6, true);
+
+
+--
+-- TOC entry 3725 (class 0 OID 0)
+-- Dependencies: 219
+-- Name: work_reports_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.work_reports_id_seq', 20, true);
+
+
+--
+-- TOC entry 3511 (class 2606 OID 16416)
+-- Name: admins admins_email_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.admins
+    ADD CONSTRAINT admins_email_key UNIQUE (email);
+
+
+--
+-- TOC entry 3513 (class 2606 OID 16412)
+-- Name: admins admins_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.admins
+    ADD CONSTRAINT admins_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3515 (class 2606 OID 16414)
+-- Name: admins admins_username_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.admins
+    ADD CONSTRAINT admins_username_key UNIQUE (username);
+
+
+--
+-- TOC entry 3525 (class 2606 OID 16482)
+-- Name: clients clients_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.clients
+    ADD CONSTRAINT clients_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3523 (class 2606 OID 16471)
+-- Name: partner_firms partner_firms_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.partner_firms
+    ADD CONSTRAINT partner_firms_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3531 (class 2606 OID 16521)
+-- Name: user_client_permissions user_client_permissions_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.user_client_permissions
+    ADD CONSTRAINT user_client_permissions_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3533 (class 2606 OID 16523)
+-- Name: user_client_permissions user_client_permissions_user_id_client_id_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.user_client_permissions
+    ADD CONSTRAINT user_client_permissions_user_id_client_id_key UNIQUE (user_id, client_id);
+
+
+--
+-- TOC entry 3535 (class 2606 OID 16542)
+-- Name: user_field_permissions user_field_permissions_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.user_field_permissions
+    ADD CONSTRAINT user_field_permissions_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3537 (class 2606 OID 16544)
+-- Name: user_field_permissions user_field_permissions_user_id_field_name_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.user_field_permissions
+    ADD CONSTRAINT user_field_permissions_user_id_field_name_key UNIQUE (user_id, field_name);
+
+
+--
+-- TOC entry 3527 (class 2606 OID 16498)
+-- Name: user_firm_permissions user_firm_permissions_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.user_firm_permissions
+    ADD CONSTRAINT user_firm_permissions_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3529 (class 2606 OID 16500)
+-- Name: user_firm_permissions user_firm_permissions_user_id_partner_firm_id_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.user_firm_permissions
+    ADD CONSTRAINT user_firm_permissions_user_id_partner_firm_id_key UNIQUE (user_id, partner_firm_id);
+
+
+--
+-- TOC entry 3519 (class 2606 OID 16461)
+-- Name: users users_email_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_email_key UNIQUE (email);
+
+
+--
+-- TOC entry 3521 (class 2606 OID 16459)
+-- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3517 (class 2606 OID 16449)
+-- Name: work_reports work_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.work_reports
+    ADD CONSTRAINT work_reports_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3538 (class 2606 OID 16483)
+-- Name: clients clients_partner_firm_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.clients
+    ADD CONSTRAINT clients_partner_firm_id_fkey FOREIGN KEY (partner_firm_id) REFERENCES public.partner_firms(id);
+
+
+--
+-- TOC entry 3541 (class 2606 OID 16529)
+-- Name: user_client_permissions user_client_permissions_client_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.user_client_permissions
+    ADD CONSTRAINT user_client_permissions_client_id_fkey FOREIGN KEY (client_id) REFERENCES public.clients(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 3542 (class 2606 OID 16524)
+-- Name: user_client_permissions user_client_permissions_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.user_client_permissions
+    ADD CONSTRAINT user_client_permissions_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 3543 (class 2606 OID 16545)
+-- Name: user_field_permissions user_field_permissions_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.user_field_permissions
+    ADD CONSTRAINT user_field_permissions_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 3539 (class 2606 OID 16506)
+-- Name: user_firm_permissions user_firm_permissions_partner_firm_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.user_firm_permissions
+    ADD CONSTRAINT user_firm_permissions_partner_firm_id_fkey FOREIGN KEY (partner_firm_id) REFERENCES public.partner_firms(id) ON DELETE CASCADE;
+
+
+--
+-- TOC entry 3540 (class 2606 OID 16501)
+-- Name: user_firm_permissions user_firm_permissions_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.user_firm_permissions
+    ADD CONSTRAINT user_firm_permissions_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+-- Completed on 2025-11-29 23:26:19 PKT
+
+--
+-- PostgreSQL database dump complete
+--
+
+\unrestrict GeyVUNIyPhs5Y275527lTHhHIdcHr1UWqf2HxoDUv4fN8L5G6KIB5WyLeN0Qz8U
+

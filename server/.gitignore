@@ -1,0 +1,10 @@
+# Environment variables
+.env
+.Environment
+.env.local
+.env.development
+.env.test   
+
+
+# Node modules
+node_modules
